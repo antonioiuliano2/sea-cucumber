@@ -149,9 +149,9 @@ class Panel {
     const d = r * 2.4;
     const dir = ({
       "3d": new THREE.Vector3(1, 0.7, 1),
-      side: new THREE.Vector3(0, 1, 0.0001),   // look along y (xz plane)
+      side: new THREE.Vector3(-1, 0, 0.0001),   // look along x (zy plane)
       front: new THREE.Vector3(0.0001, 0, 1),  // look along z (xy, beam's-eye)
-      top: new THREE.Vector3(0, 1, 0.0001),
+      top: new THREE.Vector3(0, 1, 0.0001),    // look along y (xz plane)
     }[view] || new THREE.Vector3(1, 0.7, 1)).normalize();
     this.camera.position.copy(c).addScaledVector(dir, d);
     this.camera.up.set(0, view === "top" ? 0 : 1, view === "top" ? -1 : 0);
@@ -382,8 +382,27 @@ async function gotoEvent(i) {
 }
 
 // toolbar
+// toolbar
 $("prev").addEventListener("click", () => gotoEvent(current - 1));
 $("next").addEventListener("click", () => gotoEvent(current + 1));
+
+const gotoBtn = $("goto");
+if (gotoBtn) {
+  gotoBtn.addEventListener("click", () => {
+    const maxEvent = data.nEvents - 1;
+    if (maxEvent < 0) return;
+
+    const input = prompt(`Enter event number (0 - ${maxEvent}):`, current);
+    if (input === null) return;
+
+    const targetEvent = parseInt(input, 10);
+    if (!isNaN(targetEvent) && targetEvent >= 0 && targetEvent <= maxEvent) {
+      gotoEvent(targetEvent);
+    } else {
+      alert(`Please enter a valid number between 0 and ${maxEvent}.`);
+    }
+  });
+}
 // --- colour schemes --------------------------------------------------------
 let schemeGeometry = null;   // active detector palette (array of hex), or null
 function hexToInt(hex) { return parseInt(hex.replace("#", ""), 16) || 0; }
