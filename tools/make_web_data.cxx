@@ -211,8 +211,8 @@ int main(int argc, char* argv[]) {
             return 0;
         }
     }
-    if (geometry.empty() || dataFile.empty()) {
-        std::cerr << "error: --geometry and --data are required\n";
+    if (geometry.empty() && dataFile.empty()) {
+        std::cerr << "error: --geometry or --data are required\n";
         return 2;
     }
 
@@ -245,7 +245,7 @@ int main(int argc, char* argv[]) {
         std::cerr << "error: cannot create output dir '" << outDir << "'\n";
         return 1;
     }
-
+    if (!geometry.empty()) {
     // --- geometry.json ------------------------------------------------------
     // Walk exactly as the display's main pass does (envelopes), honouring the
     // view's geometry include/exclude/depth so the browser shows the same set.
@@ -311,10 +311,12 @@ int main(int argc, char* argv[]) {
     gj.close();
     std::cout << "[make_web_data] geometry.json: " << nMesh << " meshes (" << nSkipped
               << " empty/skipped)\n";
-
+    }
+    std::int64_t nEv = 0;  // need to initialize nevents even if no file is present
+    if (!dataFile.empty()) {
     // --- events -------------------------------------------------------------
     SHiP::display::RNTupleEventSource source(dataFile, view.ntuple);
-    const std::int64_t nEv = source.numEvents();
+    nEv = source.numEvents();
     std::int64_t lo = 0, hi = nEv;
     if (eventsArg != "all") {
         const std::int64_t one = std::stoll(eventsArg);
@@ -354,7 +356,7 @@ int main(int argc, char* argv[]) {
         ++written;
     }
     std::cout << "[make_web_data] wrote " << written << " event file(s)\n";
-
+   }
     // --- manifest.json ------------------------------------------------------
     // Include the region definitions so the web client can build the three zoom
     // panels (Spectrometer / Calorimeter / SND), mirroring the REve views.
